@@ -8,7 +8,7 @@
   {"name":"count","stage":"comp","call":"count(alpha)","labels":["field"]},
   {"name":"count","stage":"windowcomp","call":"count()","labels":[]},
   {"name":"count","stage":"windowcomp","call":"count(alpha)","labels":["field"]},
-  {"name":"count_distinct","stage":"comp","call":"count_distinct(alpha)","blocked":true},
+  {"name":"count_distinct","stage":"comp","call":"count_distinct(alpha)","labels":["field"]},
   {"name":"earliest","stage":"comp","call":"earliest(alpha)","labels":["field"]},
   {"name":"first","stage":"comp","call":"first(alpha)","labels":["field"]},
   {"name":"first_value","stage":"windowcomp","call":"first_value(alpha)","labels":["field"]},

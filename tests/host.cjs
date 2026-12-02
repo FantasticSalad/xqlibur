@@ -6,6 +6,17 @@ exports.run=async()=>{
   const extension=vscode.extensions.getExtension('FantasticSalad.xqlibur');
   assert.ok(extension,'Extension is discoverable');
   await extension.activate();
+  // The Markdown preview's own engine, with every contributed plugin, before any XQL
+  // document is open: the activation path a preview takes.
+  assert.equal(typeof extension.exports?.extendMarkdownIt,'function');
+  const rendered=await vscode.commands.executeCommand('markdown.api.render','```xql\n// note\ndataset = xdr_data\n| filter action = "<b>allow</b>" and port > 443\n| comp count() as total by host\n```\n\n```text\n| filter plain\n```\n');
+  assert.match(rendered,/<span class="hljs-keyword">filter<\/span>/,rendered);
+  assert.match(rendered,/<span class="hljs-built_in">count<\/span>/);
+  assert.match(rendered,/<span class="hljs-comment">\/\/ note<\/span>/);
+  assert.match(rendered,/&lt;b&gt;allow&lt;\/b&gt;/);
+  assert.ok(!rendered.includes('<b>allow'));
+  assert.match(rendered,/\| filter plain/);
+  assert.ok(!/hljs-keyword">filter<\/span> plain/.test(rendered),'Other fences are left to the preview');
   const helpDoc=await vscode.workspace.openTextDocument({language:'cortex-xql',content:'dataset = xdr_data | fields _time'});
   let stageHelp=[];
   for(let attempt=0;attempt<50&&!stageHelp.length;attempt++) {
@@ -58,7 +69,7 @@ exports.run=async()=>{
   }
   const hover=await vscode.commands.executeCommand('vscode.executeHoverProvider',doc.uri,new vscode.Position(0,2));
   assert.ok(hover.length);
-  for(const [name,caveat] of [['coalesce',/minimum .*count remains unverified/],['arraycreate',/minimum .*count remains unverified/],['regexcapture',/unavailable in interactive Query Builder queries/]]) {
+  for(const [name,caveat] of [['coalesce',/first argument that isn/],['arraycreate',/one or more values/],['regexcapture',/captured nothing in test queries/]]) {
     const text='alter result = '+name+'()';
     const partialDoc=await vscode.workspace.openTextDocument({language:'cortex-xql',content:text});
     const partialHover=await vscode.commands.executeCommand('vscode.executeHoverProvider',partialDoc.uri,partialDoc.positionAt(text.indexOf(name)+1));

@@ -1,25 +1,50 @@
 # XQLibur
 
-XQL language support for VS Code: highlighting, completion, hover help, argument
-hints and diagnostics. Use it in `.xql` files and `xql: |` blocks inside YAML.
+Cortex Query Language (XQL) support for VS Code. Highlight queries, complete fields
+and functions, and catch mistakes like using a field you dropped earlier. Use it
+in `.xql` files and `xql: |` blocks inside YAML.
 
 Everything runs locally. XQLibur never executes queries or uploads your text.
 
-> **Preview.** Editor checks cover documented forms; a clean Problems panel does
-> not prove that a query will run in Cortex.
+## Install and try it
 
-XQLibur is independent and is not affiliated with or endorsed by Palo Alto Networks.
-Cortex and XQL identify the supported language.
+Requires VS Code 1.100 or later.
 
-## Get started
+1. In VS Code, open **Extensions**, search for `XQLibur` by `FantasticSalad` and
+   select **Install**. You can also use the [VS Code Marketplace listing](https://marketplace.visualstudio.com/items?itemName=FantasticSalad.xqlibur).
+2. Open a `.xql` file. For an unsaved file, choose **XQL** from the language mode
+   picker in the status bar.
+3. Paste this example. Hover over `fields` for help and look for a warning on
+   `sample_status` in the final line. The `fields` stage kept only `sample_user`.
 
-1. Install **XQLibur** from the Extensions view, or use **Extensions: Install from
-   VSIX…** for a local preview package.
-2. Open a `.xql` file, or select **XQL** in the status bar.
-3. Start typing. In YAML, place the query inside a plain `xql: |` literal block.
+```xql
+dataset = xdr_data
+| alter sample_user = "demo", sample_status = "allowed"
+| fields sample_user
+| filter sample_status = "allowed"
+```
+
+**Terminal install** (with the `code` command on your PATH)
+
+```sh
+code --install-extension FantasticSalad.xqlibur
+```
+
+**Preview package**. Download the `.vsix` asset for the version you want from
+[GitHub Releases](https://github.com/FantasticSalad/xqlibur/releases), then run
+**Extensions: Install from VSIX…** from the VS Code Command Palette and select it.
 
 If another XQL extension provides overlapping features, disable it for the
 workspace. XQLibur does not change file associations or other extensions.
+
+## Highlight stages, functions and fields
+
+Highlighting distinguishes stages, functions, operators, strings, comments and
+dataset sources. Semantic roles identify fields, declarations and aliases.
+Colors follow your theme and editor customizations. Code blocks fenced as
+` ```xql ` are highlighted in Markdown files and in the Markdown preview.
+
+![XQL authentication query with stages, functions and field highlighting](images/screenshots/query-authentication-highlighting.png)
 
 ## Complete fields as you type
 
@@ -29,22 +54,17 @@ appear where they can be used.
 
 ![Completion menu suggesting fields defined earlier in the query](images/screenshots/query-field-completion.png)
 
+In a standalone XQL file, run **Insert Snippet** from the Command Palette and
+choose **Filter**, **Alter** or **Count** to insert a starter stage.
+
 ## Understand stages and functions
 
 Hover over a stage to see what it does and open its supporting documentation.
-All 29 supported stages have definitions. Function help includes official
-reference links, reviewed summaries where available, and argument hints that
-follow nested calls and optional or repeated parameters.
+All 29 supported stages have definitions. Function help gives a short
+description, an official reference link and argument hints that follow nested
+calls and optional or repeated parameters.
 
 ![Filter stage definition and supporting documentation link](images/screenshots/stage-filter-hover.png)
-
-## Read queries more easily
-
-Highlighting distinguishes stages, functions, operators, strings, comments and
-dataset sources. Semantic roles identify fields, declarations and aliases.
-Colours follow your theme and editor customisations.
-
-![XQL authentication query with stages, functions and field highlighting](images/screenshots/query-authentication-highlighting.png)
 
 ## Keep XQL help inside YAML
 
@@ -65,15 +85,19 @@ xql: |
 
 ## Catch common mistakes
 
-Diagnostics identify structural problems, argument counts for 143 reviewed
+Diagnostics identify structural problems, argument counts for 152 reviewed
 functions, and fields removed by earlier stages. Unknown names are warnings.
 Partially reviewed forms stay conservative. Untitled documents, Restricted Mode
 and virtual workspaces are supported.
 
 ## Limits
 
+XQLibur is a preview. Editor checks cover documented forms, and test queries
+settle argument counts where the documentation contradicts itself. Run your own
+validation in Cortex for the data, schema and version you use.
+
 - Complete XQL syntax, implicit operator precedence and argument types are not
-  verified. Argument counts are checked only for the 143 reviewed functions;
+  verified. Argument counts are checked only for the 152 reviewed functions;
   partially reviewed functions are never rejected.
 - Field availability depends on your tenant's schemas, which XQLibur does not
   read. Field help comes only from what the query itself defines.
@@ -81,10 +105,13 @@ and virtual workspaces are supported.
   analyzed. XQLibur does not color YAML documents semantically.
 - No formatting, schema-backed completion or query execution.
 
+XQLibur is independent and is not affiliated with or endorsed by Palo Alto Networks.
+Cortex and XQL identify the supported language.
+
 ## Theme fallback
 
 <details>
-<summary>Adjust theme colours</summary>
+<summary>Adjust theme colors</summary>
 
 Some themes only color scopes from specific languages. XQLibur supplies default
 XQL-only stage and function colors for Eclipse Dark, which otherwise leaves those
@@ -117,7 +144,7 @@ VS Code's bracket pair colorization can also override bracket scope colors.
 
 Dark 2026 uses XQL-specific defaults to distinguish blue stages, teal functions,
 lavender operators and grey bracket scopes. Fields and variables retain the theme's
-colours. To adjust these defaults, merge this into existing user customizations:
+colors. To adjust these defaults, merge this into existing user customizations:
 
 ```jsonc
 "editor.tokenColorCustomizations": {

@@ -14,7 +14,7 @@ let extensionPath=root;
 if(process.argv.includes('--package')) {
   const manifest=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
   const entries=unzipSync(await readFile(path.join(root,'artifacts',`xqlibur-${manifest.version}.vsix`)));
-  const allowed=new Set(['[Content_Types].xml','extension.vsixmanifest',...['LICENSE.txt','PRIVACY.md','images/icon.png',...screenshots,'THIRD_PARTY_NOTICES.md','changelog.md','language-configuration.json','package.json','readme.md','dist/extension.cjs','dist/server.cjs','dist/THIRD_PARTY_LICENSES.txt','reference/catalogue.json','reference/signatures.json','snippets/xql.json','syntaxes/xql.tmLanguage.json','syntaxes/yaml-injection.tmLanguage.json','docs/parser.md'].map(p=>'extension/'+p)]);
+  const allowed=new Set(['[Content_Types].xml','extension.vsixmanifest',...['LICENSE.txt','PRIVACY.md','images/icon.png',...screenshots,'THIRD_PARTY_NOTICES.md','changelog.md','language-configuration.json','package.json','readme.md','dist/extension.cjs','dist/server.cjs','dist/THIRD_PARTY_LICENSES.txt','reference/catalogue.json','reference/signatures.json','snippets/xql.json','syntaxes/xql.tmLanguage.json','syntaxes/yaml-injection.tmLanguage.json','syntaxes/markdown-injection.tmLanguage.json','docs/parser.md'].map(p=>'extension/'+p)]);
   for(const [name,bytes] of Object.entries(entries)) {
     if(name.endsWith('/')) continue;
     assert.ok(allowed.delete(name),`Unexpected packaged file: ${name}`);
@@ -55,8 +55,11 @@ await mkdir(path.join(isolated,'workspace'),{recursive:true});
 const executable=process.env.XQLIBUR_TEST_VSCODE_EXECUTABLE??await downloadAndUnzipVSCode(process.env.XQLIBUR_TEST_VSCODE_VERSION??'1.143.1');
 // The standard runTests helper disables Workspace Trust unconditionally. Launch
 // the isolated test executable directly so Restricted Mode is actually tested.
+// A terminal or tool started from VS Code inherits ELECTRON_RUN_AS_NODE=1, which makes
+// the test editor run as plain Node and treat the workspace folder as a script.
+const {ELECTRON_RUN_AS_NODE:_inherited,...hostEnv}=process.env;
 await new Promise((resolve,reject)=>{
-  const child=spawn(executable,[path.join(isolated,'workspace'),'--user-data-dir',path.join(isolated,'user'),'--extensions-dir',path.join(isolated,'extensions'),'--skip-welcome','--skip-release-notes','--disable-telemetry','--disable-gpu','--disable-updates','--extensionDevelopmentPath='+extensionPath,'--extensionTestsPath='+path.join(root,'tests/host.cjs')],{windowsHide:true});
+  const child=spawn(executable,[path.join(isolated,'workspace'),'--user-data-dir',path.join(isolated,'user'),'--extensions-dir',path.join(isolated,'extensions'),'--skip-welcome','--skip-release-notes','--disable-telemetry','--disable-gpu','--disable-updates','--extensionDevelopmentPath='+extensionPath,'--extensionTestsPath='+path.join(root,'tests/host.cjs')],{windowsHide:true,env:hostEnv});
   let output='';
   child.stdout.on('data',chunk=>{output=(output+chunk).slice(-100000);});
   child.stderr.on('data',chunk=>{output=(output+chunk).slice(-100000);});

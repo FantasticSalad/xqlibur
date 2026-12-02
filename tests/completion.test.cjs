@@ -6,9 +6,9 @@ const apply=(text,item)=>text.slice(0,item.replace.start)+item.insertText+text.s
 
 test('function suggestions retain reviewed notes without annotating colliding local fields',()=>{
   const availability=candidates('alter result = regexca^').items.find(item=>item.label==='regexcapture');
-  assert.equal(availability.kind,'function');assert.match(availability.summary,/unavailable in interactive Query Builder queries/);
-  const minimum=candidates('alter result = coale^').items.find(item=>item.label==='coalesce');
-  assert.match(minimum.summary,/minimum argument count remains unverified/);
+  assert.equal(availability.kind,'function');assert.match(availability.summary,/In parsing rules.*captured nothing in test queries/);
+  const first=candidates('alter result = coale^').items.find(item=>item.label==='coalesce');
+  assert.match(first.summary,/first argument that isn't null/);
   const fields=candidates('alter regexcapture = "synthetic-private-value" | filter regexca^').items;
   const shadow=fields.find(item=>item.label==='regexcapture');
   assert.equal(shadow.kind,'field');assert.equal(shadow.summary,undefined);

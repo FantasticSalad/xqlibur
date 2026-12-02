@@ -58,28 +58,29 @@ Diagnostics distinguish inventory warnings from proven local scope evidence. A
 removed-name warning requires a known binding, exact supported removal proof and
 closed safe context; open/wildcard/uncertain/partial/system/JSON cases stay quiet.
 Arity rejection requires fully verified applicable forms. Current bundled facts
-include verified call counts for 143 functions (rand/current_time/time_frame_end: zero;
+include verified call counts for 152 functions (rand/current_time/time_frame_end: zero;
 lowercase/uppercase/ceil/floor/sqrt/exp/acos/asin/cos/sin/tan/ln/log10,
 cbrt/cot/csc/sec/sign/round/safe_negate, atan and the hyperbolic
 sinh/cosh/tanh/csch/sech/coth/asinh/acosh/atanh and the six
 reviewed scalar converters including to_float, array_length/len/arraymerge, four IP
 predicates, md5/sha1/sha256/sha512, convert_from_base_64/convert_to_base_64,
 extract_url_host/extract_url_pub_suffix/extract_url_registered_domain and
-int_to_ip/ip_to_int/timestamp_seconds/is_sla_breached/sla_time_remaining: one;
-log/pow/power/incidr/incidr6/arrayindex/arraymap/arraystring and
+int_to_ip/ip_to_int/timestamp_seconds/is_sla_breached/sla_time_remaining/arraydistinct: one;
+log/pow/power/incidr/incidr6/incidrlist/regexcapture/arrayindex/arraymap/arraystring and
 add/subtract/multiply/divide/mod/safe_add/safe_subtract/safe_multiply/safe_divide,
 bitwise_and/bitwise_or/bitwise_xor/bitwise_sleft/bitwise_sright and
 cosine_distance/euclidean_distance/string_count/regextract/wildcard_match and
 json_extract_scalar/json_extract/json_extract_array/json_extract_scalar_array/
 json_path_extract/extract_time/range_bucket/atan2: two;
 replace/arrayrange/replex/timestamp_diff: three;
-trim/ltrim/rtrim/to_timestamp/trunc/split: one or two;
+trim/ltrim/rtrim/to_timestamp/to_epoch/trunc/split: one or two;
 parse_timestamp/format_timestamp/date_floor: two or three; parse_epoch: two, three
 or four; hierarchy_match: zero, one or two;
-concat/arrayconcat/greatest/least/object_merge: two or more). Callback, element and index semantics
+concat/arrayconcat/greatest/least/object_merge: two or more;
+coalesce/arraycreate/format_string/if: one or more). Callback, element and index semantics
 remain unverified; unsupported inner expressions still suppress count findings.
 Avg/min/max/median/sum/latest/stddev_population/stddev_sample take one argument only
-in comp/windowcomp; list/values/earliest/approx_count/var only in comp. Count takes
+in comp/windowcomp; list/values/earliest/approx_count/var/count_distinct only in comp. Count takes
 zero or one in comp/windowcomp. Approx_quantiles takes two or three and approx_top
 one, two or three only in comp. Max_by/min_by take exactly two only in comp.
 These facts establish no input type, ordering,
@@ -90,7 +91,9 @@ ties, offsets/default values and chronology remain unvalidated.
 Arrayfilter/array_all/array_any have exactly two direct arguments across their
 reviewed forms. Special labels retain no positional parameter hints; callback
 grammar, component types and empty/null behavior remain unverified. Arrayindexof
-stays partial because its condition optionality conflicts across public sections.
+stays partial: its condition optionality conflicts across public sections, and a test
+query showed an undocumented third boolean argument is accepted. Object_create stays
+partial because its pairs (zero or an even count) don't fit the count model.
 Adjacent negative numeric atoms are supported at operand positions without value
 copies or evaluation. General/spaced negation, subtraction and mixed arithmetic
 remain unsupported; no relative precedence table is inferred.
@@ -109,8 +112,10 @@ override semantic highlighting. The extension never installs a color theme.
 
 ## Signatures
 
-`reference/signatures.json` schema v3 contains 172 forms for 143 count-verified and
-eight partial function entries; four blocked entries retain links only. Each form records contexts,
+`reference/signatures.json` schema v3 contains 175 forms for 152 count-verified and
+two partial function entries; one blocked entry retains a link only. Every function
+except that blocked entry has a short, independently written summary for hovers,
+completion and argument hints. Each form records contexts,
 an official source URL and its own checked
 date. Names and parameter facts are retained, without copying vendor
 examples or descriptive paragraphs. Variadic repeat slots are explicitly marked.
@@ -122,7 +127,10 @@ assistance, not proof of runtime behavior, types or overload completeness.
 
 To extend coverage, check the current public syntax page, record the facts and
 source, and add nested/incomplete-call tests. Do not derive public fixtures or
-signatures from private queries or tenant output.
+signatures from private queries or tenant data. Where a public page contradicts
+itself, a synthetic test query may settle a count: literal inputs
+only, with the engine's own count message or a computed flag as the result. The
+public page stays the cited source.
 
 ## Evidence and acceptance contracts
 
@@ -142,9 +150,9 @@ and escape validity remain evidence gaps. An arrow alone never establishes a lam
 
 ## Current reference and role coverage
 
-Reference accounting covers 155 names: 143 count-verified, eight partial and four
-blocked/link-only entries, with 172 forms. Four forms describe infix JSON access and
-appear in hovers only. Only 158 reviewed call forms across those 143 functions enable argument-count
+Reference accounting covers 155 names: 152 count-verified, two partial and one
+blocked/link-only entry, with 175 forms. Four forms describe infix JSON access and
+appear in hovers only. Only 168 reviewed call forms across those 152 functions enable argument-count
 warnings; types remain unverified. The inventory
 includes the documented cold_dataset spelling alongside 28 other stage names.
 The 2026-11-24 index refresh added the switch stage, which the public reference

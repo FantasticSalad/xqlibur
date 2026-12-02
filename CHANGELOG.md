@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.3.3 (2026-12-02)
+
+Every function now has a short description in hover, completion and argument help,
+not only a documentation link.
+
+Argument counts are now checked for 152 functions, up from 143. `count_distinct`
+takes one field in `comp`, `arraydistinct` one array and `incidrlist` two
+arguments. `to_epoch` takes one or two, since the unit defaults to seconds.
+`coalesce`, `arraycreate`, `format_string` and `if` take one or more, and
+`regexcapture` exactly two. Each of these pages contradicts itself, so test queries
+settled the count. `arrayindexof` and `object_create` are still never rejected.
+
+Some descriptions differ from the reference where test queries showed it is wrong:
+`incidrlist` matches when any address is in range, `is_known_private_ipv4` covers
+the RFC 1918 ranges only, and `extract_time`'s DAYOFWEEK counts Sunday as 1.
+
+Twelve listed functions didn't run in test queries, and their help now says so first.
+`max_by`, `min_by`, `atan`, `atan2`, `sinh` and `csch` were refused by name
+("Function atan is not supported in xql."). `power`, `cosh`, `tanh`, `acosh`, `atanh`
+and `coth` failed with a server error on ordinary values; `pow` works. The names stay
+known, so using them still doesn't raise an unknown-name warning.
+
+Other descriptions now follow test queries too. `var` is the sample variance, not
+the population variance. `is_known_private_ipv6` gives false for an IPv4 address.
+`bitwise_sright` fills with zeros, so a negative number turns large and positive.
+`cosine_distance` and `euclidean_distance` need float arrays, and `greatest` and
+`least` take numbers only. `regexcapture` runs in a query but captures nothing, so
+its help points to `regextract`. `approx_top` items are JSON text, and
+`json_path_extract` always returns an array, or the text `false` when nothing
+matches. The trim functions take a set of characters, not a prefix, and `incidrlist`
+needs no space after each comma.
+
+Code blocks fenced as ` ```xql ` are highlighted in Markdown: in the editor, and in
+the Markdown preview with the preview's usual code colors. The language server now
+starts when an XQL or YAML document opens, so a Markdown preview alone doesn't start it.
+
+The front page now leads with highlighting, and its code screenshots are cropped to
+the code.
+
 ## 0.3.2 (2026-11-24)
 
 The bundled reference now includes names added to the public XQL reference since

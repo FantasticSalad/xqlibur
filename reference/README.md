@@ -35,6 +35,21 @@ v1 data. Runtime code reads curated forms only. `coverage.json` accounts for eve
 catalogue name, including aggregate contexts, and stays out of the VSIX along with
 syntax/stage development facts. Run `node scripts/validate-reference.mjs` or check.
 
+Function summaries are original one- or two-sentence descriptions written from each
+function's official page (reviewed 2026-11-26 for every function that lacked one).
+Where a page contradicts itself, the summary follows a synthetic test query:
+`incidrlist` matches when any address is in range, `is_known_private_ipv4` covers
+the RFC 1918 ranges only, and `extract_time`'s DAYOFWEEK counts Sunday as 1. The
+same queries settled nine argument counts; each coverage entry's reason says what
+they showed and when. Test queries use literal inputs only.
+
+Test queries on 2026-11-30 and 2026-12-01 also covered functions whose pages are
+consistent but wrong, and twelve listed functions that don't run (six refused by
+name, six failing with a server error). Those summaries lead with what the queries
+found and keep the page's meaning after it; CHANGELOG.md lists them. Names and
+argument counts are unchanged, so no new warning comes from these results.
+`tests/functions.test.cjs` keeps these findings from being overwritten.
+
 The name-index refresh does not overwrite curated facts. It fails before writing
 if a previously reviewed name disappears; intentional removals require a separately
 reviewed inventory change. After a refresh, reconcile coverage/date/context/source

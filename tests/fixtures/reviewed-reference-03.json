@@ -5,7 +5,7 @@
   {"name":"array_length","call":"array_length([4, 5])","labels":["array"]},
   {"name":"arrayconcat","call":"arrayconcat([4], [5], [6])","labels":["array1","array2","[...array3]"]},
   {"name":"arraycreate","call":"arraycreate(4, 5, 6)","labels":["...array_element"]},
-  {"name":"arraydistinct","call":"arraydistinct([4, 4])","blocked":true},
+  {"name":"arraydistinct","call":"arraydistinct([4, 4])","labels":["array"]},
   {"name":"arrayindexof","call":"arrayindexof([4, 5], \"@element\" = 4)","labels":["array","condition"]},
   {"name":"arraymap","call":"arraymap([4, 5], to_string(\"@element\"))","labels":["array","function"]},
   {"name":"arraymerge","call":"arraymerge([\"[4]\", \"[5]\"])","labels":["field"]},

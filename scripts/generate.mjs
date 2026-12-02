@@ -106,5 +106,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const root = new URL('../',import.meta.url);
   const catalogue = JSON.parse(await readFile(new URL('reference/catalogue.json',root),'utf8'));
   await mkdir(new URL('syntaxes/',root),{recursive:true});
-  await writeFile(new URL('syntaxes/xql.tmLanguage.json',root),JSON.stringify(makeGrammar(catalogue),null,2)+'\n');
+  const target=new URL('syntaxes/xql.tmLanguage.json',root),grammar=JSON.stringify(makeGrammar(catalogue),null,2)+'\n';
+  // A Windows checkout holds CRLF; rewriting unchanged content as LF leaves a spurious edit
+  // that blocks worktree cleanup. Write only when the grammar itself changed.
+  const current=await readFile(target,'utf8').catch(()=>undefined);
+  if(current?.replace(/\r\n/g,'\n')!==grammar) await writeFile(target,grammar);
 }

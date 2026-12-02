@@ -4,7 +4,7 @@
   {"name":"extract_url_host","call":"extract_url_host(\"https://example.com/amber\")","labels":["url_string"]},
   {"name":"extract_url_pub_suffix","call":"extract_url_pub_suffix(\"https://example.com/amber\")","labels":["url"]},
   {"name":"extract_url_registered_domain","call":"extract_url_registered_domain(\"https://example.com/amber\")","labels":["url"]},
-  {"name":"format_string","call":"format_string(\"%s %s\", \"amber\", \"ash\")","labels":[]},
+  {"name":"format_string","call":"format_string(\"%s %s\", \"amber\", \"ash\")","labels":["format","[...values]"]},
   {"name":"json_extract_scalar","call":"json_extract_scalar(\"{}\", \"$.branch\")","labels":["json_object_formatted_string","json_path"],"infix":"json_string -> path"},
   {"name":"json_extract","call":"json_extract(\"{}\", \"$.branch\")","labels":["json_object_formatted_string","json_path"],"infix":"json_string -> path{}"},
   {"name":"json_extract_array","call":"json_extract_array(\"[]\", \"$\")","labels":["json_array_string","json_path"],"infix":"json_string -> path[]"},

@@ -1,8 +1,8 @@
 {
   "name": "xqlibur",
   "displayName": "XQLibur",
-  "description": "Highlighting, completion, hovers, argument hints and conservative diagnostics for Cortex XQL, including XQL blocks in YAML. Runs locally; no query execution.",
-  "version": "0.3.2",
+  "description": "Highlighting, autocomplete, hover help and argument hints for Cortex Query Language (XQL) in .xql files and YAML. Flags mistakes like using a field you dropped earlier. Runs locally without executing queries.",
+  "version": "0.3.3",
   "preview": true,
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -101,8 +101,15 @@
         "scopeName": "xqlibur.yaml.injection",
         "path": "./syntaxes/yaml-injection.tmLanguage.json",
         "injectTo": ["source.yaml"]
+      },
+      {
+        "scopeName": "xqlibur.markdown.injection",
+        "path": "./syntaxes/markdown-injection.tmLanguage.json",
+        "injectTo": ["text.html.markdown"],
+        "embeddedLanguages": {"meta.embedded.block.xql": "cortex-xql"}
       }
     ],
+    "markdown.markdownItPlugins": true,
     "snippets": [
       {
         "language": "cortex-xql",

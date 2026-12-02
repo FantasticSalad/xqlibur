@@ -85,7 +85,7 @@ test('bundled LSP handles unsaved documents, changes, close, completion and hove
       assert.ok(response.contents.value.includes(']('+symbol.source+')'));
     }
   }
-  for(const [name,caveat] of [['coalesce',/minimum .*count remains unverified/],['arraycreate',/minimum .*count remains unverified/],['regexcapture',/unavailable in interactive Query Builder queries/]]) {
+  for(const [name,caveat] of [['coalesce',/first argument that isn/],['arraycreate',/one or more values/],['regexcapture',/captured nothing in test queries/]]) {
     const text='alter result = '+name+'()';
     notify('textDocument/didChange',{textDocument:{uri,version:++version},contentChanges:[{text}]});
     const partial=await request('textDocument/hover',{textDocument:{uri},position:{line:0,character:text.indexOf(name)+1}});

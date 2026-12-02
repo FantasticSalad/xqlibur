@@ -5,6 +5,7 @@
     {
       "name": "lowercase",
       "status": "verified",
+      "summary": "Converts text to lowercase.",
       "forms": [
         {
           "id": "lowercase-positional",
@@ -29,6 +30,7 @@
     {
       "name": "arrayfilter",
       "status": "verified",
+      "summary": "Returns the elements of an array for which a condition on \"@element\" is true.",
       "forms": [
         {
           "id": "arrayfilter-positional",
@@ -75,6 +77,7 @@
     {
       "name": "arrayindex",
       "status": "verified",
+      "summary": "Returns the element at a zero-based position. A negative position counts from the end, so -1 is the last element; a position past the end gives null.",
       "forms": [
         {
           "id": "arrayindex-positional",
@@ -104,6 +107,7 @@
     {
       "name": "concat",
       "status": "verified",
+      "summary": "Joins two or more strings into one. A null argument makes the whole result null, and numbers need to_string first.",
       "forms": [
         {
           "id": "concat-positional",
@@ -137,8 +141,8 @@
     },
     {
       "name": "coalesce",
-      "status": "partial",
-      "summary": "Parameter hints follow the published variadic syntax; its minimum argument count remains unverified. No count rejection is enabled.",
+      "status": "verified",
+      "summary": "Returns the first argument that isn't null, reading left to right, or null when all are. An empty string counts as a value.",
       "forms": [
         {
           "id": "coalesce-positional",
@@ -152,11 +156,6 @@
               "repeat": false
             },
             {
-              "name": "field2",
-              "optional": false,
-              "repeat": false
-            },
-            {
               "name": "fields",
               "optional": true,
               "repeat": true
@@ -164,15 +163,16 @@
           ],
           "arityKnown": true,
           "syntaxKind": "positional",
-          "validation": "displayOnly",
+          "validation": "arityVerified",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/coalesce",
-          "checked": "2026-10-26"
+          "checked": "2026-11-26"
         }
       ]
     },
     {
       "name": "json_extract_scalar",
       "status": "verified",
+      "summary": "Extracts a scalar value from a JSON-formatted string at the specified path and returns it as a string.",
       "forms": [
         {
           "id": "json_extract_scalar-positional",
@@ -216,6 +216,7 @@
     {
       "name": "timestamp_diff",
       "status": "verified",
+      "summary": "Returns the first timestamp minus the second as a whole number of the given unit: DAY, HOUR, MINUTE, SECOND, MILLISECOND or MICROSECOND.",
       "forms": [
         {
           "id": "timestamp_diff-positional",
@@ -250,6 +251,7 @@
     {
       "name": "to_string",
       "status": "verified",
+      "summary": "Converts a number or boolean to text.",
       "forms": [
         {
           "id": "to_string-positional",
@@ -299,7 +301,7 @@
     {
       "name": "trim",
       "status": "verified",
-      "summary": "Trims characters from both ends.",
+      "summary": "Removes any of the given characters from both ends, or whitespace when none are given. The characters are a set, not a prefix, and follow the query's case setting.",
       "forms": [
         {
           "id": "trim-positional",
@@ -329,7 +331,7 @@
     {
       "name": "ltrim",
       "status": "verified",
-      "summary": "Trims characters from the beginning.",
+      "summary": "Removes any of the given characters from the beginning, or whitespace when none are given. The characters are a set, not a prefix, and follow the query's case setting.",
       "forms": [
         {
           "id": "ltrim-positional",
@@ -359,7 +361,7 @@
     {
       "name": "rtrim",
       "status": "verified",
-      "summary": "Trims characters from the end.",
+      "summary": "Removes any of the given characters from the end, or whitespace when none are given. The characters are a set, not a suffix, so rtrim(domain, \".com\") also strips a trailing c, o or m; they follow the query's case setting.",
       "forms": [
         {
           "id": "rtrim-positional",
@@ -678,23 +680,33 @@
     },
     {
       "name": "format_string",
-      "status": "partial",
+      "status": "verified",
       "forms": [
         {
-          "id": "format_string-variable-slots",
+          "id": "format_string-positional",
           "contexts": [
             "expression"
           ],
-          "parameters": [],
-          "arityKnown": false,
-          "syntaxKind": "special",
-          "validation": "displayOnly",
+          "parameters": [
+            {
+              "name": "format",
+              "optional": false,
+              "repeat": false
+            },
+            {
+              "name": "values",
+              "optional": true,
+              "repeat": true
+            }
+          ],
+          "arityKnown": true,
+          "syntaxKind": "positional",
+          "validation": "arityVerified",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/format_string",
-          "checked": "2026-10-26",
-          "syntaxLabel": "format_string(format_string, ...format_values)"
+          "checked": "2026-11-26"
         }
       ],
-      "summary": "Formats supplied values; the required minimum and specifier matching remain unverified."
+      "summary": "Builds text by filling the %s (text) and %d (integer) placeholders in a format string with the values that follow. Values aren't converted, so a float needs to_string or to_integer first."
     },
     {
       "name": "json_extract",
@@ -743,6 +755,7 @@
     {
       "name": "json_extract_array",
       "status": "verified",
+      "summary": "Reads the JSON array at a path in JSON text and returns it as an XQL array.",
       "forms": [
         {
           "id": "json_extract_array-positional-0",
@@ -786,6 +799,7 @@
     {
       "name": "json_extract_scalar_array",
       "status": "verified",
+      "summary": "Reads the JSON array at a path and returns its scalar values as an XQL array, without JSON quoting. Returns null when the path doesn't exist.",
       "forms": [
         {
           "id": "json_extract_scalar_array-positional-0",
@@ -815,6 +829,7 @@
     {
       "name": "json_path_extract",
       "status": "verified",
+      "summary": "Returns an array of what a JSONPath expression finds, even for one match; the path can use wildcards, filters and recursive descent. A path that finds nothing gives the text false, not null. It is slower than json_extract, so use it only when a plain path won't do.",
       "forms": [
         {
           "id": "json_path_extract-positional-0",
@@ -862,8 +877,8 @@
     },
     {
       "name": "regexcapture",
-      "status": "partial",
-      "summary": "Named captures for parsing rules; unavailable in interactive Query Builder queries.",
+      "status": "verified",
+      "summary": "In parsing rules, returns an object holding each named capture group of a regular expression, such as (?P<user>...), with the text it matched. In a query it runs, but captured nothing in test queries; use regextract there.",
       "forms": [
         {
           "id": "regexcapture-positional-0",
@@ -884,9 +899,9 @@
           ],
           "arityKnown": true,
           "syntaxKind": "positional",
-          "validation": "displayOnly",
+          "validation": "arityVerified",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/regexcapture",
-          "checked": "2026-10-26"
+          "checked": "2026-11-26"
         }
       ]
     },
@@ -1038,6 +1053,7 @@
     {
       "name": "md5",
       "status": "verified",
+      "summary": "Returns the MD5 hash of a string as hex text.",
       "forms": [
         {
           "id": "md5-positional-0",
@@ -1062,6 +1078,7 @@
     {
       "name": "sha1",
       "status": "verified",
+      "summary": "Returns the SHA-1 hash of a string as hex text. Convert numbers with to_string first.",
       "forms": [
         {
           "id": "sha1-positional-0",
@@ -1086,6 +1103,7 @@
     {
       "name": "sha256",
       "status": "verified",
+      "summary": "Returns the SHA-256 hash of a string as hex text. Convert numbers with to_string first.",
       "forms": [
         {
           "id": "sha256-positional-0",
@@ -1110,6 +1128,7 @@
     {
       "name": "sha512",
       "status": "verified",
+      "summary": "Returns the SHA-512 hash of a string as hex text. Convert numbers with to_string first.",
       "forms": [
         {
           "id": "sha512-positional-0",
@@ -1134,6 +1153,7 @@
     {
       "name": "array_all",
       "status": "verified",
+      "summary": "Returns true when every element of an array meets a condition on \"@element\". An empty array gives false.",
       "forms": [
         {
           "id": "array_all-positional-0",
@@ -1157,6 +1177,7 @@
     {
       "name": "array_any",
       "status": "verified",
+      "summary": "Returns true when at least one element of an array meets a condition on \"@element\". An empty array gives false.",
       "forms": [
         {
           "id": "array_any-positional-0",
@@ -1180,6 +1201,7 @@
     {
       "name": "array_length",
       "status": "verified",
+      "summary": "Returns the number of elements in an array. An empty array gives 0.",
       "forms": [
         {
           "id": "array_length-positional-0",
@@ -1238,8 +1260,8 @@
     },
     {
       "name": "arraycreate",
-      "status": "partial",
-      "summary": "Repeated element hints are display-only; the minimum element count remains unverified. No count, element-type or homogeneity checks are enabled.",
+      "status": "verified",
+      "summary": "Builds an array from one or more values of the same type.",
       "forms": [
         {
           "id": "arraycreate-positional-0",
@@ -1255,16 +1277,36 @@
           ],
           "arityKnown": true,
           "syntaxKind": "positional",
-          "validation": "displayOnly",
+          "validation": "arityVerified",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/arraycreate",
-          "checked": "2026-10-26"
+          "checked": "2026-11-26"
         }
       ]
     },
     {
       "name": "arraydistinct",
-      "status": "blocked",
-      "forms": []
+      "status": "verified",
+      "summary": "Returns an array with duplicate values removed. The comparison is case-sensitive and keeps types apart, so \"100\" and 100 both stay.",
+      "forms": [
+        {
+          "id": "arraydistinct-positional-0",
+          "contexts": [
+            "expression"
+          ],
+          "parameters": [
+            {
+              "name": "array",
+              "optional": false,
+              "repeat": false
+            }
+          ],
+          "arityKnown": true,
+          "syntaxKind": "positional",
+          "validation": "arityVerified",
+          "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/arraydistinct",
+          "checked": "2026-11-26"
+        }
+      ]
     },
     {
       "name": "arrayindexof",
@@ -1291,7 +1333,7 @@
           "syntaxKind": "positional",
           "validation": "displayOnly",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/arrayindexof",
-          "checked": "2026-10-26"
+          "checked": "2026-11-26"
         },
         {
           "id": "arrayindexof-placeholder-comparison",
@@ -1304,10 +1346,10 @@
           "syntaxLabel": "arrayindexof(array, \"@element\" comparison value)",
           "validation": "displayOnly",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/arrayindexof",
-          "checked": "2026-10-26"
+          "checked": "2026-11-26"
         }
       ],
-      "summary": "Displayed syntax includes a condition, but the parameter table marks it optional. Call counts remain unverified."
+      "summary": "Returns the zero-based position of the first element that meets a condition on \"@element\", or null when none does. Text comparisons ignore case, as = does."
     },
     {
       "name": "arraymap",
@@ -1342,6 +1384,7 @@
     {
       "name": "arraymerge",
       "status": "verified",
+      "summary": "Flattens an array of JSON array strings into a single array, one level deep.",
       "forms": [
         {
           "id": "arraymerge-positional-0",
@@ -1366,6 +1409,7 @@
     {
       "name": "arrayrange",
       "status": "verified",
+      "summary": "Returns the elements from a start position up to, but not including, an end position. Positions count from 0.",
       "forms": [
         {
           "id": "arrayrange-positional-0",
@@ -1400,6 +1444,7 @@
     {
       "name": "arraystring",
       "status": "verified",
+      "summary": "Joins an array's elements into text, with the given separator between them.",
       "forms": [
         {
           "id": "arraystring-positional-0",
@@ -1428,22 +1473,9 @@
     },
     {
       "name": "if",
-      "status": "partial",
-      "summary": "Short syntax and longer public examples coexist; extended argument counts and branching semantics remain unverified.",
+      "status": "verified",
+      "summary": "Returns the value after the first true condition. Condition and value pairs can repeat, and a final value is used when no condition is true; without one, the result is null.",
       "forms": [
-        {
-          "id": "if-extended-conditional-values",
-          "contexts": [
-            "expression"
-          ],
-          "parameters": [],
-          "arityKnown": false,
-          "syntaxKind": "special",
-          "syntaxLabel": "if(condition, value, ...conditional_values)",
-          "validation": "displayOnly",
-          "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/if",
-          "checked": "2026-10-26"
-        },
         {
           "id": "if-positional-0",
           "contexts": [
@@ -1468,15 +1500,44 @@
           ],
           "arityKnown": true,
           "syntaxKind": "positional",
-          "validation": "displayOnly",
+          "validation": "arityVerified",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/if",
-          "checked": "2026-10-26"
+          "checked": "2026-11-26"
+        },
+        {
+          "id": "if-conditional-values",
+          "contexts": [
+            "expression"
+          ],
+          "parameters": [
+            {
+              "name": "condition",
+              "optional": false,
+              "repeat": false
+            },
+            {
+              "name": "value",
+              "optional": true,
+              "repeat": false
+            },
+            {
+              "name": "conditions_and_values",
+              "optional": true,
+              "repeat": true
+            }
+          ],
+          "arityKnown": true,
+          "syntaxKind": "positional",
+          "validation": "arityVerified",
+          "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/if",
+          "checked": "2026-11-26"
         }
       ]
     },
     {
       "name": "greatest",
       "status": "verified",
+      "summary": "Returns the largest of two or more numbers. Text is refused, and a null argument makes the result null.",
       "forms": [
         {
           "id": "greatest-positional-0",
@@ -1511,6 +1572,7 @@
     {
       "name": "least",
       "status": "verified",
+      "summary": "Returns the smallest of two or more numbers. Text is refused, and a null argument makes the result null.",
       "forms": [
         {
           "id": "least-positional-0",
@@ -1557,14 +1619,15 @@
           "syntaxLabel": "object_create(key1, value1, key2, value2, ...pairs)",
           "validation": "displayOnly",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/object_create",
-          "checked": "2026-10-26"
+          "checked": "2026-11-26"
         }
       ],
-      "summary": "Key/value pairs use a special form; minimum, key rules and pair validation remain unverified."
+      "summary": "Builds a JSON object from alternating key and value arguments. Keys are quoted text, the count must be even, and no arguments gives an empty object."
     },
     {
       "name": "object_merge",
       "status": "verified",
+      "summary": "Merges two or more objects into one. When a key repeats, the rightmost object's value wins; null objects are skipped.",
       "forms": [
         {
           "id": "object_merge-positional-0",
@@ -1629,6 +1692,7 @@
     {
       "name": "incidr",
       "status": "verified",
+      "summary": "Returns true when an IPv4 address is in any of the CIDR ranges, given together as one comma-separated string.",
       "forms": [
         {
           "id": "incidr-positional-0",
@@ -1658,6 +1722,7 @@
     {
       "name": "incidr6",
       "status": "verified",
+      "summary": "Returns true when an IPv6 address is in any of the CIDR ranges, given together as one comma-separated string.",
       "forms": [
         {
           "id": "incidr6-positional-0",
@@ -1687,6 +1752,7 @@
     {
       "name": "acos",
       "status": "verified",
+      "summary": "Returns the arccosine of a number from -1 to 1, in radians, between 0 and π.",
       "forms": [
         {
           "id": "acos-positional-0",
@@ -1711,6 +1777,7 @@
     {
       "name": "add",
       "status": "verified",
+      "summary": "Returns the sum of two numbers. A null input gives null.",
       "forms": [
         {
           "id": "add-positional-0",
@@ -1740,6 +1807,7 @@
     {
       "name": "asin",
       "status": "verified",
+      "summary": "Returns the arcsine of a number from -1 to 1, in radians, between -π/2 and π/2.",
       "forms": [
         {
           "id": "asin-positional-0",
@@ -1764,6 +1832,7 @@
     {
       "name": "bitwise_and",
       "status": "verified",
+      "summary": "Returns the bitwise AND of two integers.",
       "forms": [
         {
           "id": "bitwise_and-positional-0",
@@ -1793,6 +1862,7 @@
     {
       "name": "bitwise_or",
       "status": "verified",
+      "summary": "Returns the bitwise OR of two integers.",
       "forms": [
         {
           "id": "bitwise_or-positional-0",
@@ -1822,6 +1892,7 @@
     {
       "name": "bitwise_sleft",
       "status": "verified",
+      "summary": "Shifts an integer's bits left by the given number of places, doubling it for each place.",
       "forms": [
         {
           "id": "bitwise_sleft-positional-0",
@@ -1851,6 +1922,7 @@
     {
       "name": "bitwise_sright",
       "status": "verified",
+      "summary": "Shifts an integer's bits right by the given number of places, filling with zeros. A positive number halves for each place, dropping the remainder; a negative one becomes a large positive number.",
       "forms": [
         {
           "id": "bitwise_sright-positional-0",
@@ -1880,6 +1952,7 @@
     {
       "name": "bitwise_xor",
       "status": "verified",
+      "summary": "Returns the bitwise XOR of two integers.",
       "forms": [
         {
           "id": "bitwise_xor-positional-0",
@@ -1909,6 +1982,7 @@
     {
       "name": "cbrt",
       "status": "verified",
+      "summary": "Returns the cube root of a number, including a negative one.",
       "forms": [
         {
           "id": "cbrt-positional-0",
@@ -1933,6 +2007,7 @@
     {
       "name": "ceil",
       "status": "verified",
+      "summary": "Rounds a number up to a whole number, so -1.5 gives -1.",
       "forms": [
         {
           "id": "ceil-positional-0",
@@ -1957,6 +2032,7 @@
     {
       "name": "cos",
       "status": "verified",
+      "summary": "Returns the cosine of an angle in radians.",
       "forms": [
         {
           "id": "cos-positional-0",
@@ -1981,6 +2057,7 @@
     {
       "name": "cot",
       "status": "verified",
+      "summary": "Returns the cotangent of an angle in radians. The angle must not be a multiple of π.",
       "forms": [
         {
           "id": "cot-positional-0",
@@ -2005,6 +2082,7 @@
     {
       "name": "csc",
       "status": "verified",
+      "summary": "Returns the cosecant of an angle in radians. The angle must not be a multiple of π.",
       "forms": [
         {
           "id": "csc-positional-0",
@@ -2029,6 +2107,7 @@
     {
       "name": "divide",
       "status": "verified",
+      "summary": "Divides the first number by the second, keeping any fraction, since XQL has no / operator. Dividing by zero gives null.",
       "forms": [
         {
           "id": "divide-positional-0",
@@ -2058,6 +2137,7 @@
     {
       "name": "exp",
       "status": "verified",
+      "summary": "Returns e raised to a power.",
       "forms": [
         {
           "id": "exp-positional-0",
@@ -2082,6 +2162,7 @@
     {
       "name": "floor",
       "status": "verified",
+      "summary": "Rounds a number down to a whole number, so -1.5 gives -2.",
       "forms": [
         {
           "id": "floor-positional-0",
@@ -2106,6 +2187,7 @@
     {
       "name": "ln",
       "status": "verified",
+      "summary": "Returns the natural logarithm of a positive number.",
       "forms": [
         {
           "id": "ln-positional-0",
@@ -2130,6 +2212,7 @@
     {
       "name": "log",
       "status": "verified",
+      "summary": "Returns the logarithm of a positive number in the given base.",
       "forms": [
         {
           "id": "log-positional-0",
@@ -2159,6 +2242,7 @@
     {
       "name": "log10",
       "status": "verified",
+      "summary": "Returns the base-10 logarithm of a positive number.",
       "forms": [
         {
           "id": "log10-positional-0",
@@ -2183,6 +2267,7 @@
     {
       "name": "mod",
       "status": "verified",
+      "summary": "Returns the remainder of dividing the first number by the second. The result takes the first number's sign, so mod(-7, 3) is -1.",
       "forms": [
         {
           "id": "mod-positional-0",
@@ -2212,6 +2297,7 @@
     {
       "name": "multiply",
       "status": "verified",
+      "summary": "Returns the product of two numbers.",
       "forms": [
         {
           "id": "multiply-positional-0",
@@ -2241,6 +2327,7 @@
     {
       "name": "pow",
       "status": "verified",
+      "summary": "Returns a base raised to an exponent.",
       "forms": [
         {
           "id": "pow-positional-0",
@@ -2270,6 +2357,7 @@
     {
       "name": "power",
       "status": "verified",
+      "summary": "Failed in test queries with a server error, even for power(2, 10). The reference says it is the same as pow, which works.",
       "forms": [
         {
           "id": "power-positional-0",
@@ -2318,6 +2406,7 @@
     {
       "name": "round",
       "status": "verified",
+      "summary": "Rounds a number to the nearest whole number. Halves round away from zero, so 2.5 gives 3 and -2.5 gives -3.",
       "forms": [
         {
           "id": "round-positional-0",
@@ -2342,6 +2431,7 @@
     {
       "name": "safe_add",
       "status": "verified",
+      "summary": "Adds two numbers, giving null instead of an error on overflow.",
       "forms": [
         {
           "id": "safe_add-positional-0",
@@ -2371,6 +2461,7 @@
     {
       "name": "safe_divide",
       "status": "verified",
+      "summary": "Divides the first number by the second and returns a float, giving null when the divisor is zero.",
       "forms": [
         {
           "id": "safe_divide-positional-0",
@@ -2400,6 +2491,7 @@
     {
       "name": "safe_multiply",
       "status": "verified",
+      "summary": "Multiplies two numbers, giving null instead of an error on overflow.",
       "forms": [
         {
           "id": "safe_multiply-positional-0",
@@ -2429,6 +2521,7 @@
     {
       "name": "safe_negate",
       "status": "verified",
+      "summary": "Returns a number with its sign reversed, giving null instead of an error on overflow.",
       "forms": [
         {
           "id": "safe_negate-positional-0",
@@ -2453,6 +2546,7 @@
     {
       "name": "safe_subtract",
       "status": "verified",
+      "summary": "Subtracts the second number from the first, giving null instead of an error on overflow.",
       "forms": [
         {
           "id": "safe_subtract-positional-0",
@@ -2482,6 +2576,7 @@
     {
       "name": "sec",
       "status": "verified",
+      "summary": "Returns the secant of an angle in radians. The angle must not be an odd multiple of π/2.",
       "forms": [
         {
           "id": "sec-positional-0",
@@ -2506,6 +2601,7 @@
     {
       "name": "sign",
       "status": "verified",
+      "summary": "Returns -1, 0 or 1 for a negative, zero or positive number.",
       "forms": [
         {
           "id": "sign-positional-0",
@@ -2530,6 +2626,7 @@
     {
       "name": "sin",
       "status": "verified",
+      "summary": "Returns the sine of an angle in radians.",
       "forms": [
         {
           "id": "sin-positional-0",
@@ -2554,6 +2651,7 @@
     {
       "name": "sqrt",
       "status": "verified",
+      "summary": "Returns the square root of a number that isn't negative.",
       "forms": [
         {
           "id": "sqrt-positional-0",
@@ -2578,6 +2676,7 @@
     {
       "name": "subtract",
       "status": "verified",
+      "summary": "Returns the first number minus the second.",
       "forms": [
         {
           "id": "subtract-positional-0",
@@ -2607,6 +2706,7 @@
     {
       "name": "tan",
       "status": "verified",
+      "summary": "Returns the tangent of an angle in radians.",
       "forms": [
         {
           "id": "tan-positional-0",
@@ -2631,6 +2731,7 @@
     {
       "name": "trunc",
       "status": "verified",
+      "summary": "Drops a number's digits beyond the given number of decimal places (0 if omitted) without rounding, so the result moves toward zero.",
       "forms": [
         {
           "id": "trunc-positional-0",
@@ -2679,6 +2780,7 @@
     {
       "name": "date_floor",
       "status": "verified",
+      "summary": "Rounds a timestamp down to the start of its year, month, week, day or hour (y, mo, w, d or h), in UTC unless a time zone is given. Multiples such as \"5m\" aren't accepted.",
       "forms": [
         {
           "id": "date_floor-positional-0",
@@ -2713,6 +2815,7 @@
     {
       "name": "extract_time",
       "status": "verified",
+      "summary": "Returns one part of a timestamp as a number, such as HOUR, DAY, MONTH or DAYOFWEEK, in UTC. DAYOFWEEK counts Sunday as 1.",
       "forms": [
         {
           "id": "extract_time-positional-0",
@@ -2742,6 +2845,7 @@
     {
       "name": "format_timestamp",
       "status": "verified",
+      "summary": "Formats a timestamp as text with a format string such as \"%Y-%m-%d %H:%M:%S\", in UTC unless a time zone is given.",
       "forms": [
         {
           "id": "format_timestamp-positional-0",
@@ -2776,6 +2880,7 @@
     {
       "name": "parse_epoch",
       "status": "verified",
+      "summary": "Parses a time string with a format string and returns epoch seconds, or milliseconds or microseconds when a unit is given. The time is read as UTC unless a time zone is given.",
       "forms": [
         {
           "id": "parse_epoch-two",
@@ -2866,6 +2971,7 @@
     {
       "name": "parse_timestamp",
       "status": "verified",
+      "summary": "Parses a time string with a format string and returns a timestamp. The time is read as UTC unless a time zone is given.",
       "forms": [
         {
           "id": "parse_timestamp-positional-0",
@@ -2900,6 +3006,7 @@
     {
       "name": "time_frame_end",
       "status": "verified",
+      "summary": "Returns the end of the query's time frame. For a relative time frame, that is the time the query runs.",
       "forms": [
         {
           "id": "time_frame_end-positional-0",
@@ -2918,6 +3025,7 @@
     {
       "name": "timestamp_seconds",
       "status": "verified",
+      "summary": "Converts epoch seconds to a timestamp. For milliseconds, use to_timestamp with a unit.",
       "forms": [
         {
           "id": "timestamp_seconds-positional-0",
@@ -2941,7 +3049,7 @@
     },
     {
       "name": "to_epoch",
-      "status": "partial",
+      "status": "verified",
       "forms": [
         {
           "id": "to_epoch-positional-0",
@@ -2956,22 +3064,23 @@
             },
             {
               "name": "time_unit",
-              "optional": false,
+              "optional": true,
               "repeat": false
             }
           ],
           "arityKnown": true,
           "syntaxKind": "positional",
-          "validation": "displayOnly",
+          "validation": "arityVerified",
           "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/to_epoch",
-          "checked": "2026-10-26"
+          "checked": "2026-11-26"
         }
       ],
-      "summary": "The required-table form has two slots; usage notes describe omitting the unit. Call counts remain unverified."
+      "summary": "Converts a timestamp to epoch seconds, or to milliseconds or microseconds with \"MILLIS\" or \"MICROS\"."
     },
     {
       "name": "to_timestamp",
       "status": "verified",
+      "summary": "Converts epoch seconds to a timestamp, or epoch milliseconds or microseconds with \"MILLIS\" or \"MICROS\".",
       "forms": [
         {
           "id": "to_timestamp-positional-0",
@@ -3001,6 +3110,7 @@
     {
       "name": "cosine_distance",
       "status": "verified",
+      "summary": "Returns the cosine distance between two float arrays of the same length, from 0 (same direction) to 2 (opposite). Integer arrays failed in test queries.",
       "forms": [
         {
           "id": "cosine_distance-positional-0",
@@ -3030,6 +3140,7 @@
     {
       "name": "euclidean_distance",
       "status": "verified",
+      "summary": "Returns the straight-line distance between two float arrays of the same length. Integer arrays failed in test queries.",
       "forms": [
         {
           "id": "euclidean_distance-positional-0",
@@ -3106,12 +3217,38 @@
     },
     {
       "name": "incidrlist",
-      "status": "blocked",
-      "forms": []
+      "status": "verified",
+      "summary": "Returns true when any of the IPv4 addresses in a comma-separated string is in a single CIDR range. The addresses must be text, not an array, with no space after each comma.",
+      "forms": [
+        {
+          "id": "incidrlist-positional-0",
+          "contexts": [
+            "expression"
+          ],
+          "parameters": [
+            {
+              "name": "ip_address_list",
+              "optional": false,
+              "repeat": false
+            },
+            {
+              "name": "cidr_range",
+              "optional": false,
+              "repeat": false
+            }
+          ],
+          "arityKnown": true,
+          "syntaxKind": "positional",
+          "validation": "arityVerified",
+          "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/incidrlist",
+          "checked": "2026-11-26"
+        }
+      ]
     },
     {
       "name": "int_to_ip",
       "status": "verified",
+      "summary": "Converts an integer to a dotted IPv4 address; the reverse of ip_to_int.",
       "forms": [
         {
           "id": "int_to_ip-positional-0",
@@ -3136,6 +3273,7 @@
     {
       "name": "ip_to_int",
       "status": "verified",
+      "summary": "Converts a dotted IPv4 address to an integer; the reverse of int_to_ip.",
       "forms": [
         {
           "id": "ip_to_int-positional-0",
@@ -3160,6 +3298,7 @@
     {
       "name": "is_ipv4",
       "status": "verified",
+      "summary": "Returns true when text is a valid dotted IPv4 address.",
       "forms": [
         {
           "id": "is_ipv4-positional-0",
@@ -3184,6 +3323,7 @@
     {
       "name": "is_ipv6",
       "status": "verified",
+      "summary": "Returns true when text is a valid IPv6 address.",
       "forms": [
         {
           "id": "is_ipv6-positional-0",
@@ -3208,6 +3348,7 @@
     {
       "name": "is_known_private_ipv4",
       "status": "verified",
+      "summary": "Returns true for an address in the RFC 1918 private ranges: 10/8, 172.16/12 and 192.168/16. Loopback, link-local and carrier-grade NAT addresses return false.",
       "forms": [
         {
           "id": "is_known_private_ipv4-positional-0",
@@ -3232,6 +3373,7 @@
     {
       "name": "is_known_private_ipv6",
       "status": "verified",
+      "summary": "Returns true when an IPv6 address is unique local (fc00::/7), link-local (fe80::/10) or loopback, or maps a private IPv4 address. An IPv4 address gives false, not null.",
       "forms": [
         {
           "id": "is_known_private_ipv6-positional-0",
@@ -3256,6 +3398,7 @@
     {
       "name": "is_sla_breached",
       "status": "verified",
+      "summary": "Returns true once a case SLA has passed its goal, not counting paused time. Null when the SLA has no timing yet.",
       "forms": [
         {
           "id": "is_sla_breached-positional-0",
@@ -3280,6 +3423,7 @@
     {
       "name": "sla_time_remaining",
       "status": "verified",
+      "summary": "Returns the seconds left before a case SLA breaches, not counting paused time. Negative once breached; null when the SLA has no timing yet.",
       "forms": [
         {
           "id": "sla_time_remaining-positional-0",
@@ -3304,6 +3448,7 @@
     {
       "name": "range_bucket",
       "status": "verified",
+      "summary": "Returns the bucket a number falls in, given ascending boundaries: 0 below the first boundary, up to the number of boundaries at or above the last.",
       "forms": [
         {
           "id": "range_bucket-positional-0",
@@ -3333,6 +3478,7 @@
     {
       "name": "approx_count",
       "status": "verified",
+      "summary": "Aggregate for comp: an approximate count of a field's distinct values, quicker than count_distinct on large data.",
       "forms": [
         {
           "id": "approx_count-positional-0",
@@ -3357,6 +3503,7 @@
     {
       "name": "approx_quantiles",
       "status": "verified",
+      "summary": "Aggregate for comp: approximate quantile boundaries as an array with one more value than the number asked for, from the minimum to the maximum.",
       "forms": [
         {
           "id": "approx_quantiles-positional-0",
@@ -3391,6 +3538,7 @@
     {
       "name": "approx_top",
       "status": "verified",
+      "summary": "Aggregate for comp: up to the given number (10 by default) of the most frequent values, most frequent first. Each item is JSON text holding the value and its count, or its summed weight when a weight field is given; a null counts as a value.",
       "forms": [
         {
           "id": "approx_top-counts",
@@ -3448,6 +3596,7 @@
     {
       "name": "avg",
       "status": "verified",
+      "summary": "Aggregate for comp and windowcomp: the average of a numeric field, ignoring nulls.",
       "forms": [
         {
           "id": "avg-comp",
@@ -3490,6 +3639,7 @@
     {
       "name": "count",
       "status": "verified",
+      "summary": "Aggregate for comp and windowcomp: counts rows, or the rows where a field isn't null.",
       "forms": [
         {
           "id": "count-comp-rows",
@@ -3555,12 +3705,33 @@
     },
     {
       "name": "count_distinct",
-      "status": "blocked",
-      "forms": []
+      "status": "verified",
+      "summary": "Aggregate for comp: counts a field's distinct values, ignoring nulls. It takes one field and is case-sensitive, so use lowercase first when case shouldn't matter.",
+      "forms": [
+        {
+          "id": "count_distinct-comp-field",
+          "contexts": [
+            "comp"
+          ],
+          "parameters": [
+            {
+              "name": "field",
+              "optional": false,
+              "repeat": false
+            }
+          ],
+          "arityKnown": true,
+          "syntaxKind": "positional",
+          "validation": "arityVerified",
+          "source": "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/count_distinct",
+          "checked": "2026-11-26"
+        }
+      ]
     },
     {
       "name": "earliest",
       "status": "verified",
+      "summary": "Aggregate for comp: the field's value from the group's oldest row by _time, even when that value is null.",
       "forms": [
         {
           "id": "earliest-positional-0",
@@ -3585,6 +3756,7 @@
     {
       "name": "first",
       "status": "verified",
+      "summary": "Aggregate for comp: the field's value from the group's oldest row by _time.",
       "forms": [
         {
           "id": "first-positional-0",
@@ -3609,6 +3781,7 @@
     {
       "name": "first_value",
       "status": "verified",
+      "summary": "For windowcomp: the field's value from the first row of the window, in sort order.",
       "forms": [
         {
           "id": "first_value-positional-0",
@@ -3633,6 +3806,7 @@
     {
       "name": "lag",
       "status": "verified",
+      "summary": "For windowcomp: the field's value from a given number of rows earlier (1 by default), or a default value (null unless given) when there is no such row.",
       "forms": [
         {
           "id": "lag-positional-0",
@@ -3667,6 +3841,7 @@
     {
       "name": "last",
       "status": "verified",
+      "summary": "Aggregate for comp: the field's value from the group's newest row by _time.",
       "forms": [
         {
           "id": "last-positional-0",
@@ -3691,6 +3866,7 @@
     {
       "name": "last_value",
       "status": "verified",
+      "summary": "For windowcomp: the field's value from the last row of the window, in sort order.",
       "forms": [
         {
           "id": "last_value-positional-0",
@@ -3715,6 +3891,7 @@
     {
       "name": "latest",
       "status": "verified",
+      "summary": "Aggregate for comp: the field's value from the group's newest row by _time.",
       "forms": [
         {
           "id": "latest-positional-0",
@@ -3740,6 +3917,7 @@
     {
       "name": "list",
       "status": "verified",
+      "summary": "Aggregate for comp: collects a field's values into an array, keeping duplicates. The order isn't guaranteed.",
       "forms": [
         {
           "id": "list-comp",
@@ -3764,6 +3942,7 @@
     {
       "name": "max",
       "status": "verified",
+      "summary": "Aggregate for comp and windowcomp: the largest value, ignoring nulls.",
       "forms": [
         {
           "id": "max-comp",
@@ -3806,6 +3985,7 @@
     {
       "name": "median",
       "status": "verified",
+      "summary": "Aggregate for comp and windowcomp: the median of a numeric field as a float. An even count averages the two middle values.",
       "forms": [
         {
           "id": "median-comp",
@@ -3848,6 +4028,7 @@
     {
       "name": "min",
       "status": "verified",
+      "summary": "Aggregate for comp and windowcomp: the smallest value, ignoring nulls. Text compares by character code, so \"A\" is less than \"a\".",
       "forms": [
         {
           "id": "min-comp",
@@ -3890,6 +4071,7 @@
     {
       "name": "rank",
       "status": "verified",
+      "summary": "For windowcomp: each row's rank in sort order. Tied rows share a rank, and the next rank is skipped.",
       "forms": [
         {
           "id": "rank-windowcomp",
@@ -3908,6 +4090,7 @@
     {
       "name": "row_number",
       "status": "verified",
+      "summary": "For windowcomp: numbers each row from 1 in sort order. Tied rows still get different numbers, in no fixed order.",
       "forms": [
         {
           "id": "row_number-windowcomp",
@@ -3926,6 +4109,7 @@
     {
       "name": "stddev_population",
       "status": "verified",
+      "summary": "Aggregate for comp and windowcomp: the population standard deviation, dividing by n.",
       "forms": [
         {
           "id": "stddev_population-comp",
@@ -3968,6 +4152,7 @@
     {
       "name": "stddev_sample",
       "status": "verified",
+      "summary": "Aggregate for comp and windowcomp: the sample standard deviation, dividing by n - 1. Null for fewer than two values.",
       "forms": [
         {
           "id": "stddev_sample-comp",
@@ -4010,6 +4195,7 @@
     {
       "name": "sum",
       "status": "verified",
+      "summary": "Aggregate for comp and windowcomp: the total of a numeric field, ignoring nulls.",
       "forms": [
         {
           "id": "sum-comp",
@@ -4052,6 +4238,7 @@
     {
       "name": "values",
       "status": "verified",
+      "summary": "Aggregate for comp: collects a field's distinct values into an array. It is case-sensitive, and the order isn't guaranteed.",
       "forms": [
         {
           "id": "values-positional-0",
@@ -4076,6 +4263,7 @@
     {
       "name": "var",
       "status": "verified",
+      "summary": "Aggregate for comp: the sample variance, dividing by n - 1, so a single value gives null. The reference says population variance, but test queries returned the sample variance.",
       "forms": [
         {
           "id": "var-positional-0",
@@ -4100,7 +4288,7 @@
     {
       "name": "acosh",
       "status": "verified",
-      "summary": "Returns the inverse hyperbolic cosine of a number. The input must be at least 1.",
+      "summary": "Failed in test queries with a server error on ordinary values. The reference describes the inverse hyperbolic cosine of a number of at least 1.",
       "forms": [
         {
           "id": "acosh-positional-0",
@@ -4150,7 +4338,7 @@
     {
       "name": "atan",
       "status": "verified",
-      "summary": "Returns the arctangent of a number in radians, between -π/2 and π/2.",
+      "summary": "Not supported in queries: test queries were refused with \"Function atan is not supported in xql.\" The reference describes the arctangent of a number in radians, between -π/2 and π/2.",
       "forms": [
         {
           "id": "atan-positional-0",
@@ -4175,7 +4363,7 @@
     {
       "name": "atan2",
       "status": "verified",
-      "summary": "Returns the angle in radians from the positive x-axis to the point (x, y). The y coordinate comes first.",
+      "summary": "Not supported in queries: test queries were refused with \"Function atan2 is not supported in xql.\" The reference describes the angle in radians from the positive x-axis to the point (x, y), with y first.",
       "forms": [
         {
           "id": "atan2-positional-0",
@@ -4205,7 +4393,7 @@
     {
       "name": "atanh",
       "status": "verified",
-      "summary": "Returns the inverse hyperbolic tangent of a number. The input must be between -1 and 1, exclusive.",
+      "summary": "Failed in test queries with a server error on ordinary values. The reference describes the inverse hyperbolic tangent of a number between -1 and 1, exclusive.",
       "forms": [
         {
           "id": "atanh-positional-0",
@@ -4230,7 +4418,7 @@
     {
       "name": "cosh",
       "status": "verified",
-      "summary": "Returns the hyperbolic cosine of a number.",
+      "summary": "Failed in test queries with a server error on ordinary values. The reference describes the hyperbolic cosine of a number.",
       "forms": [
         {
           "id": "cosh-positional-0",
@@ -4255,7 +4443,7 @@
     {
       "name": "coth",
       "status": "verified",
-      "summary": "Returns the hyperbolic cotangent of a number. The input must not be zero.",
+      "summary": "Failed in test queries with a server error on ordinary values. The reference describes the hyperbolic cotangent of a number other than zero.",
       "forms": [
         {
           "id": "coth-positional-0",
@@ -4280,7 +4468,7 @@
     {
       "name": "csch",
       "status": "verified",
-      "summary": "Returns the hyperbolic cosecant of a number. The input must not be zero.",
+      "summary": "Not supported in queries: test queries were refused with \"Function csch is not supported in xql.\" The reference describes the hyperbolic cosecant of a number other than zero.",
       "forms": [
         {
           "id": "csch-positional-0",
@@ -4305,7 +4493,7 @@
     {
       "name": "max_by",
       "status": "verified",
-      "summary": "Aggregate for comp: returns the first expression's value from the row where the second expression is highest.",
+      "summary": "Not supported in queries: test queries were refused with \"Function max_by is not supported in xql.\" The reference describes a comp aggregate returning the first expression's value from the row where the second is highest.",
       "forms": [
         {
           "id": "max_by-positional-0",
@@ -4335,7 +4523,7 @@
     {
       "name": "min_by",
       "status": "verified",
-      "summary": "Aggregate for comp: returns the first expression's value from the row where the second expression is lowest.",
+      "summary": "Not supported in queries: test queries were refused with \"Function min_by is not supported in xql.\" The reference describes a comp aggregate returning the first expression's value from the row where the second is lowest.",
       "forms": [
         {
           "id": "min_by-positional-0",
@@ -4390,7 +4578,7 @@
     {
       "name": "sinh",
       "status": "verified",
-      "summary": "Returns the hyperbolic sine of a number.",
+      "summary": "Not supported in queries: test queries were refused with \"Function sinh is not supported in xql.\" The reference describes the hyperbolic sine of a number.",
       "forms": [
         {
           "id": "sinh-positional-0",
@@ -4415,7 +4603,7 @@
     {
       "name": "tanh",
       "status": "verified",
-      "summary": "Returns the hyperbolic tangent of a number, between -1 and 1.",
+      "summary": "Failed in test queries with a server error on ordinary values. The reference describes the hyperbolic tangent of a number, between -1 and 1.",
       "forms": [
         {
           "id": "tanh-positional-0",

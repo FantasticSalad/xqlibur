@@ -74,7 +74,7 @@ test('reviewed production arities warn on contradictions and keep types/other fo
       for(const call of fixture.valid) assert.deepEqual(analyze(query(call)),[],context+': '+call+' tests counts, not operand types');
     }
   }
-  for(const text of ['alter alpha = lowercase(1)','alter alpha = uppercase("amber")','alter alpha = rand()','alter alpha = current_time()','alter alpha = coalesce()','alter alpha = coalesce(1)','alter alpha = arraycreate()','alter alpha = count(1, 2)','alter alpha = lag()','alter alpha = lowercase(alpha = 1 or beta = 2, 3)']) assert.ok(!analyze(text).some(f=>f.code==='XQL302'),text);
+  for(const text of ['alter alpha = lowercase(1)','alter alpha = uppercase("amber")','alter alpha = rand()','alter alpha = current_time()','alter alpha = coalesce(1)','alter alpha = arraycreate(1)','alter alpha = count(1, 2)','alter alpha = lag()','alter alpha = lowercase(alpha = 1 or beta = 2, 3)']) assert.ok(!analyze(text).some(f=>f.code==='XQL302'),text);
   for(const text of ['alter alpha = lowercase(','alter alpha = lowercase(1,)','alter alpha = lowercase(future_function(1), 2)','alter alpha = lowercase([1, 2], 3)']) assert.ok(!analyze(text).some(f=>f.code==='XQL302'),text);
 });
 
@@ -91,20 +91,21 @@ test('array count checks preserve callback uncertainty and suppress enclosing ca
   assert.equal(text.slice(findings[0].start,findings[0].end),'lowercase');
 });
 
-test('uncertain format minima and parsing-only capture availability never become count rejections',()=>{
+test('format minima and capture counts follow test queries; parsing-rule availability stays a note',()=>{
   const {signatureHelp}=require('../.build/packages/core/signatures');
   const {hover}=require('../.build/packages/core');
-  for(const call of ['format_string()','format_string("literal")','format_string("%s", "amber")','format_string("%s %s", 1, 2)','regexcapture()','regexcapture(1, 2, 3)']) {
+  // Test queries, 2026-11-26: a format with no values runs, no arguments fails;
+  // regexcapture runs in a query with exactly two arguments (2026-11-30: but captures nothing).
+  for(const [call,warnings] of [['format_string()',1],['format_string("literal")',0],['format_string("%s", "amber")',0],['format_string("%s %s", 1, 2)',0],['regexcapture()',1],['regexcapture(1)',1],['regexcapture(1, 2)',0],['regexcapture(1, 2, 3)',1]]) {
     const text='alter result = '+call;
-    assert.ok(!analyze(text).some(f=>f.code==='XQL302'),call);
+    assert.equal(analyze(text).filter(f=>f.code==='XQL302').length,warnings,call);
     if(call.startsWith('format_string')) {
       const display=signatureHelp(text,text.lastIndexOf(')')).signatures[0];
-      assert.equal(display.label,'format_string(format_string, ...format_values)');
-      assert.deepEqual(display.parameters,[]);assert.equal(display.activeParameter,undefined);
+      assert.equal(display.label,'format_string(format, [...values])');
     }
   }
   const capture='alter result = regexcapture(1, 2)';
-  assert.match(hover(capture,capture.indexOf('regexcapture')).signature.summary,/parsing rules; unavailable in interactive Query Builder/);
+  assert.match(hover(capture,capture.indexOf('regexcapture')).signature.summary,/named capture group.*captured nothing in test queries/);
   const wildcard='alter result = wildcard_match(1, 2)';
   assert.match(hover(wildcard,wildcard.indexOf('wildcard_match')).signature.summary,/license.*Cortex Cloud.*not checked locally/);
 });
@@ -135,16 +136,16 @@ test('production parse_epoch accepts every documented overload and selects match
   }
 });
 
-test('conflicting to_epoch unit requirement remains explicit and cannot reject omission',()=>{
+test('to_epoch accepts an omitted unit, as test queries showed, and rejects only impossible counts',()=>{
   const {hover}=require('../.build/packages/core');
-  for(const call of ['to_epoch()','to_epoch(source_time)','to_epoch(source_time, "unreviewed-unit")']) {
+  for(const [call,warnings] of [['to_epoch()',1],['to_epoch(source_time)',0],['to_epoch(source_time, "unreviewed-unit")',0],['to_epoch(source_time, "MILLIS", 1)',1]]) {
     const text='alter result = '+call;
-    assert.ok(!analyze(text).some(f=>f.code==='XQL302'),call);
-    assert.match(hover(text,text.indexOf('to_epoch')).signature.summary,/usage notes describe omitting the unit.*unverified/);
+    assert.equal(analyze(text).filter(f=>f.code==='XQL302').length,warnings,call);
+    assert.match(hover(text,text.indexOf('to_epoch')).signature.summary,/epoch seconds.*MILLIS/);
   }
 });
 
-test('extended conditional help preserves short hints without inventing a maximum or branching rules',()=>{
+test('extended conditional help keeps short hints first and rejects only an empty call',()=>{
   const {signatureHelp}=require('../.build/packages/core/signatures');
   for(const args of ['true, 1','true, 1, 2']) {
     const text='alter result = if('+args+')',help=signatureHelp(text,text.lastIndexOf(')'));
@@ -152,13 +153,15 @@ test('extended conditional help preserves short hints without inventing a maximu
     assert.equal(help.signatures[help.activeSignature].parameters.length,3);
     assert.ok(help.activeParameter>=0&&help.activeParameter<3);
   }
-  for(const call of ['if()','if(1)','if(true, 1, false, 2, 3)','if(true, 1, false, 2, true, 3)']) {
+  // Test queries: if() fails; one argument, pairs with or without a final value, and
+  // five or six arguments all run. No maximum is known.
+  for(const [call,warnings] of [['if()',1],['if(1)',0],['if(false, 1, true, 2)',0],['if(true, 1, false, 2, 3)',0],['if(true, 1, false, 2, true, 3)',0]]) {
     const text='alter result = '+call;
-    assert.ok(!analyze(text).some(f=>f.code==='XQL302'),call);
+    assert.equal(analyze(text).filter(f=>f.code==='XQL302').length,warnings,call);
     if(call.includes('false')) {
       const help=signatureHelp(text,text.lastIndexOf(')')),selected=help.signatures[help.activeSignature];
-      assert.equal(selected.label,'if(condition, value, ...conditional_values)');
-      assert.deepEqual(selected.parameters,[]);assert.equal(help.activeParameter,undefined);
+      assert.equal(selected.label,'if(condition, [value], [...conditions_and_values])');
+      assert.ok(help.activeParameter>=0&&help.activeParameter<3);
     }
   }
 });

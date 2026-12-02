@@ -124,29 +124,29 @@
     },
     {
       "name": "arraycreate",
-      "status": "partial",
+      "status": "verified",
       "contexts": [
         "expression"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/arraycreate"
       ],
-      "reason": "Rendered syntax lists two elements, while per-element required prose does not settle the minimum element count. Retain display-only help; no lower-bound or homogeneity/type validation.",
-      "reviewBatch": "R03-arity-03",
-      "checked": "2026-10-26"
+      "reason": "Public syntax lists two elements and states no minimum. Test queries (2026-11-26): one element runs (length 1) and none fails. One or more elements. Counts only; no type or homogeneity checks.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "arraydistinct",
-      "status": "blocked",
+      "status": "verified",
       "contexts": [
         "expression"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/arraydistinct"
       ],
-      "reason": "Catalogue/page title names arraydistinct but the inspected syntax block spells arraydistinc. Resolve the public spelling conflict before offering a signature; do not silently correct the source.",
-      "reviewBatch": "R03b-03",
-      "checked": "2026-10-25"
+      "reason": "The syntax block misspells the name arraydistinc; heading, prose, table and examples use arraydistinct with one array. Test queries: arraydistinct runs with one array (2026-11-04) and a second array fails (\"takes 1 arguments\", 2026-11-26). Counts only.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "arrayfilter",
@@ -183,9 +183,9 @@
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/arrayindexof"
       ],
-      "reason": "Two-argument syntax conflicts with optional condition/placeholder components in the public parameter table. Retain partial display-only forms and an explicit conflict note; do not reject omitted conditions or validate callback semantics.",
-      "reviewBatch": "R03-arity-20",
-      "checked": "2026-10-26"
+      "reason": "Two-argument syntax beside a table that marks the condition parts optional. Test queries (2026-11-26): one argument fails with a server error rather than a count message, an undocumented third boolean argument runs, and four fail. Keep display-only forms; no count rejection until the third argument is documented.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "arraymap",
@@ -360,16 +360,16 @@
     },
     {
       "name": "coalesce",
-      "status": "partial",
+      "status": "verified",
       "contexts": [
         "expression"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/coalesce"
       ],
-      "reason": "Public syntax lists two leading fields, but arbitrary-list prose does not explicitly establish a minimum count. Retain display-only help; do not reject zero/one-argument calls.",
-      "checked": "2026-10-26",
-      "reviewBatch": "R03-arity-03"
+      "reason": "Public syntax shows two leading fields and states no minimum. Test queries (2026-11-26): one argument runs and none fails (\"takes 1 arguments, but 0 were provided\"). One or more arguments. Counts only.",
+      "checked": "2026-11-26",
+      "reviewBatch": "R04-runtime-2026-11-26"
     },
     {
       "name": "concat",
@@ -466,16 +466,17 @@
     },
     {
       "name": "count_distinct",
-      "status": "blocked",
+      "status": "verified",
       "contexts": [
-        "expression"
+        "expression",
+        "comp"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/count_distinct"
       ],
-      "reason": "Rendered public syntax shows an empty call while the parameter table requires a field. Comp context is explicit, but a complete positional form needs source clarification. Keep link-only help.",
-      "reviewBatch": "R03d-07",
-      "checked": "2026-10-25"
+      "reason": "Public syntax shows an empty call; the table and every example pass one field. Test queries (2026-11-26) settle it: two fields fail (\"supports maximum 1 parameter\") and none fails (\"a field must be defined\"), while one field runs. Comp context only. Counts only.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "csc",
@@ -664,16 +665,16 @@
     },
     {
       "name": "format_string",
-      "status": "partial",
+      "status": "verified",
       "contexts": [
         "expression"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/format_string"
       ],
-      "reason": "A public example uses one format value, contradicting the old two-leading-value display minimum. Zero-specifier prose does not settle zero-value calls. Keep unknown arity and a variable-slot display; no invented active parameter, minimum or format validation.",
-      "reviewBatch": "R03-arity-13",
-      "checked": "2026-10-26"
+      "reason": "A public example uses one value and the page does not settle zero values. Test queries (2026-11-26): a format with no values runs and no arguments fails (\"takes at least 1 arguments\"). One or more arguments. Counts only; no specifier matching.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "format_timestamp",
@@ -716,16 +717,16 @@
     },
     {
       "name": "if",
-      "status": "partial",
+      "status": "verified",
       "contexts": [
         "expression"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/if"
       ],
-      "reason": "Short syntax lists two/three slots; public examples also contain five/six arguments. Preserve short-form hints and add unknown-arity extended display first as the fallback. No upper-bound, condition/type, branching or runtime rejection.",
-      "reviewBatch": "R03-arity-16",
-      "checked": "2026-10-26"
+      "reason": "Short syntax lists two or three slots; public examples use five and six. Test queries: five arguments pick the first true condition (2026-11-04); two, and four with no final value, run (2026-11-26); one runs and returns the condition; none fails. One or more arguments. Counts only.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "incidr",
@@ -755,16 +756,16 @@
     },
     {
       "name": "incidrlist",
-      "status": "blocked",
+      "status": "verified",
       "contexts": [
         "expression"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/incidrlist"
       ],
-      "reason": "Catalogue/page title uses incidrlist but the syntax block spells incidrlis. Keep name/link support pending source spelling resolution.",
-      "reviewBatch": "R03c-d-06",
-      "checked": "2026-10-25"
+      "reason": "The syntax block misspells the name incidrlis; heading, prose and table use incidrlist with two required arguments. Test queries (2026-11-26): a third argument fails (\"takes 2 arguments\"), an array of addresses fails (expects a string), and comma-separated text runs. Counts only.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "int_to_ip",
@@ -1189,9 +1190,9 @@
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/object_create"
       ],
-      "reason": "Public prose requires key/value pairs, but the positional min/max model cannot express repeated pairs or prove a minimum. Retain special display-only help; no parity, key/type, merge or runtime validation.",
-      "reviewBatch": "R03-arity-16",
-      "checked": "2026-10-26"
+      "reason": "Key and value pairs. Test queries (2026-11-26): no arguments run and give an empty object; an odd count fails (\"number of elements must be even\"). The count model cannot express pairs, so keep display-only help; no parity or key checks.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "object_merge",
@@ -1299,16 +1300,16 @@
     },
     {
       "name": "regexcapture",
-      "status": "partial",
+      "status": "verified",
       "contexts": [
         "expression"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/regexcapture"
       ],
-      "reason": "Public page explicitly restricts regexcapture to parsing rules, which current query contexts do not model. Keep display-only help with an availability note; no arity, stage or pattern rejection.",
-      "reviewBatch": "R03-arity-13",
-      "checked": "2026-10-26"
+      "reason": "The page describes regexcapture for parsing rules. Test queries (2026-11-26): it runs in a query and returns an object; one and three arguments fail (\"takes 2 arguments\"). Exactly two. Counts only; availability by context is not checked.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "regextract",
@@ -1708,16 +1709,16 @@
     },
     {
       "name": "to_epoch",
-      "status": "partial",
+      "status": "verified",
       "contexts": [
         "expression"
       ],
       "sources": [
         "https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/to_epoch"
       ],
-      "reason": "Required unit in syntax/table conflicts with usage notes describing an omitted-unit default. Preserve display-only required-table help with an explicit conflict note; do not reject one-argument calls or infer unit/type/runtime behavior.",
-      "reviewBatch": "R03-arity-15",
-      "checked": "2026-10-26"
+      "reason": "The table marks the unit required while a usage note defaults it to SECONDS. Test queries: one argument runs and gives seconds (2026-11-04); three fail (\"takes maximum 2 arguments\", 2026-11-26). One or two arguments. Counts only.",
+      "reviewBatch": "R04-runtime-2026-11-26",
+      "checked": "2026-11-26"
     },
     {
       "name": "to_float",

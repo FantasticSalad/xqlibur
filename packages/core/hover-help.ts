@@ -14,9 +14,9 @@ export const hoverHelp: Readonly<Record<string, {summary:string; syntax?:string;
     source:'https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/stages/filter', checked:'2026-11-05'
   },
   'function:if': {
-    summary:'Returns a value according to whether a condition is true or false. The false value is optional; when omitted, a false condition returns null.',
+    summary:'Returns a value according to whether a condition is true or false. The false value is optional; when omitted, a false condition returns null. Condition and value pairs can repeat, and the value after the first true condition is returned.',
     syntax:'if(boolean_expression, true_return_expression, [false_return_expression])',
-    source:'https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/if', checked:'2026-11-05'
+    source:'https://cortex-docs.paloaltonetworks.com/xql-command-reference-guide/readme/functions/if', checked:'2026-11-26'
   }
 };
 

@@ -28,7 +28,7 @@ for (const [name, mutate] of [
   ['duplicate parameter', s => s.functions[0].forms[0].parameters.push(s.functions[0].forms[0].parameters[0])],
   ['unsupported context', s => s.functions[0].forms[0].contexts = ['imaginary']],
   ['unaccounted form source', s => s.functions[0].forms[0].source = 'https://cortex-docs.paloaltonetworks.com/other-page'],
-  ['unproved arity validation', s => s.functions.find(f=>f.name==='coalesce').forms[0].validation = 'arityVerified'],
+  ['unproved arity validation', s => s.functions.find(f=>f.name==='arrayindexof').forms[0].validation = 'arityVerified'],
   ['special without label', s => s.functions[0].forms[0].syntaxKind = 'special'],
   ['infix with positional slots', s => s.functions[0].forms[0].invocation = 'infix'],
   ['negative direct count', s => s.functions.find(f=>f.name==='array_all').forms[0].callCount.min = -1],
@@ -51,7 +51,7 @@ for (const [name, mutate] of [
 });
 test('unknown arity differs from zero parameters and special forms remain display only', () => {
   for (const arityKnown of [false, true]) {
-    const s = structuredClone(signatures), form = s.functions.find(f=>f.name==='coalesce').forms[0];
+    const s = structuredClone(signatures), form = s.functions.find(f=>f.name==='arrayindexof').forms[0];
     form.parameters = []; form.arityKnown = arityKnown;
     validateReference(s, coverage, catalogue);
     form.syntaxKind = 'special'; form.syntaxLabel = 'documented non-positional shape';

@@ -1,5 +1,5 @@
 name: Check
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 env:
@@ -11,10 +11,11 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     strategy:
       matrix:
-        # Hosted Windows and macOS runners cost several times a Linux one in a private
-        # repository, so there they run on the default branch only and other branches run
-        # Linux. A public repository runs all three every time.
-        os: ${{ fromJSON((github.ref_name == github.event.repository.default_branch || !github.event.repository.private) && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+        # Hosted Windows and macOS runners count two and ten times against a private
+        # repository's free minutes, so in a private repository (a private fork, say) every
+        # push runs Linux only; run all three by hand (Actions, Run workflow) before a release.
+        # A public repository runs all three every time, free.
+        os: ${{ fromJSON((github.event_name == 'workflow_dispatch' || !github.event.repository.private) && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
